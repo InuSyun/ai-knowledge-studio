@@ -3,8 +3,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.schemas.summary import SummaryRequest, SummaryResponse
+from app.providers.mock import MockProvider
+from app.services.summary import SummaryServices
 
 app = FastAPI()
+mock_provider = MockProvider()
+summary_service = SummaryServices(MockProvider())
 
 @app.get("/health")
 def health():
@@ -13,9 +17,9 @@ def health():
 @app.post("/api/v1/summaries", response_model=SummaryResponse)
 def create_summary(body: SummaryRequest) -> SummaryResponse:
     return SummaryResponse(
-        summary="これはデモ用の応答です。",
+        summary=summary_service.summarize(body.text, body.mode),
         mode=body.mode,
-        provider="mock",
+        provider=summary_service.provider_name,
     )
 
 @app.exception_handler(RequestValidationError)
