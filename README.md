@@ -5,7 +5,7 @@
 
 ## 開発状況
 
-Week 1の設計資料を作成しています。
+Week 2では、FastAPIの要約APIを実装し、MockとOllamaで動作を確認しました。
 
 ## 動作方針
 
@@ -18,3 +18,19 @@ Week 1の設計資料を作成しています。
 - [基本設計](docs/architecture.md)
 - [API仕様](docs/api.md)
 - [設計判断の記録（ADR）](docs/adr/)
+
+## ローカルでの起動
+
+PowerShellで `backend` フォルダに移動して、APIを起動します。
+
+```powershell
+$env:SUMMARY_PROVIDER = 'mock'
+uv run uvicorn app.main:app --reload
+```
+
+`http://127.0.0.1:8000/docs` で要約APIを試せます。
+
+実LLMで試す場合は、Ollamaを起動して `qwen2.5:1.5b` を用意し、
+`SUMMARY_PROVIDER` を `ollama` に設定してAPIを起動します。
+
+[Week 2の動作確認メモ](docs/week2-verification.md)
