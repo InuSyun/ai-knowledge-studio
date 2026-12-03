@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.schemas.summary import SummaryRequest, SummaryResponse
 from app.providers.mock import MockProvider
@@ -12,6 +13,16 @@ from app.services.summary import SummaryServices
 
 
 app = FastAPI()
+
+allowed_origin = os.getenv("CORS_ALLOWED_ORIGIN", "").strip()
+
+if allowed_origin:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[allowed_origin],
+        allow_methods=["POST"],
+        allow_headers=["Content-Type"],
+    )
 
 provider_setting = os.getenv("SUMMARY_PROVIDER", "mock")
 
