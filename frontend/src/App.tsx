@@ -80,7 +80,7 @@ function App() {
 
         {result && (
           <>
-            <p>{result.summary}</p>
+            <p style={{ whiteSpace: 'pre-wrap'}}>{result.summary}</p>
             <p>Provider: {result.provider}</p>
             {result.provider === 'mock' && (
               <p>これはデモ応答であり、AIが生成した要約ではありません。</p>

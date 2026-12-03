@@ -5,7 +5,7 @@
 
 ## 開発状況
 
-Week 2では、FastAPIの要約APIを実装し、MockとOllamaで動作を確認しました。
+Week 3では、React画面から要約を依頼し、結果とエラーを表示できるようにしました。
 
 ## 動作方針
 
@@ -34,3 +34,20 @@ uv run uvicorn app.main:app --reload
 `SUMMARY_PROVIDER` を `ollama` に設定してAPIを起動します。
 
 [Week 2の動作確認メモ](docs/week2-verification.md)
+
+## React画面を起動する
+
+APIを起動した状態で、別のPowerShellを開き、’frontend’フォルダを実行します。
+
+```powershell
+npm.cmd install
+$env:VITE_API_BASE_URL = "
+npm.cmd run dev
+```
+
+ターミナルに表示された`Local`のUELをブラウザで開きます。
+`VITE_API_BASE_URL`が空の場合、ViteがようやくリクエストをローカルのFastAPIに転送します。
+
+ブラウザからAPIへ直接接続する場合はあ、Viteの起動前に
+`VITE_API_BASE_URL`にAPIのURLを指定し、FastAPIの起動前に
+`CONRS_ALLOWED_ORIGIN`にブラウザで開く画面のオリジンを指定します。
