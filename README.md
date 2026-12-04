@@ -64,3 +64,17 @@ npm.cmd run dev
 ブラウザからAPIへ直接接続する場合はあ、Viteの起動前に
 `VITE_API_BASE_URL`にAPIのURLを指定し、FastAPIの起動前に
 `CORS_ALLOWED_ORIGIN`にブラウザで開く画面のオリジンを指定します。
+
+## バックエンドのチェック
+
+`backend` フォルダで実行します。Ollamaの起動は不要です。
+
+```powershell
+uv sync --locked
+uv run --locked ruff check app tests
+uv run --locked ruff format --check app tests
+uv run --locked python -m pytest -q
+```
+
+`main` 向けのPRでは、GitHub Actionsでも同じチェックを実行します。
+設定できる環境変数は [.env.example](.env.example) を参照してください。

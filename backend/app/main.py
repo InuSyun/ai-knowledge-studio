@@ -2,15 +2,14 @@ import os
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.schemas.summary import SummaryRequest, SummaryResponse
+from app.providers.errors import ProviderError, ProviderTimeoutError
 from app.providers.mock import MockProvider
 from app.providers.ollama import OllamaProvider
-from app.providers.errors import ProviderError, ProviderTimeoutError
+from app.schemas.summary import SummaryRequest, SummaryResponse
 from app.services.summary import SummaryServices
-
 
 app = FastAPI()
 
@@ -33,9 +32,11 @@ elif provider_setting == "ollama":
 else:
     raise ValueError("SUMMARY_PROVIDER は mock または ollama を指定してください。")
 
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @app.post("/api/v1/summaries", response_model=SummaryResponse)
 def create_summary(body: SummaryRequest) -> SummaryResponse:
@@ -44,6 +45,7 @@ def create_summary(body: SummaryRequest) -> SummaryResponse:
         mode=body.mode,
         provider=summary_service.provider_name,
     )
+
 
 @app.exception_handler(ProviderError)
 async def handle_provider_error(
@@ -62,7 +64,8 @@ async def handle_provider_error(
         status_code=status_code,
         content={"error": {"code": code, "message": message}},
     )
-    
+
+
 @app.exception_handler(RequestValidationError)
 async def handle_invalid_input(
     _request: Request, _error: RequestValidationError

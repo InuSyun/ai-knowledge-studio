@@ -9,7 +9,8 @@ class SummaryRequest(BaseModel):
         StringConstraints(strip_whitespace=True, min_length=1, max_length=5000),
     ]
     mode: Literal["short", "detailed"]
-    
+
+
 class SummaryResponse(BaseModel):
     summary: str
     mode: Literal["short", "detailed"]
