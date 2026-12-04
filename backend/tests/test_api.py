@@ -1,5 +1,5 @@
-import pytest
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from app import main
@@ -7,18 +7,21 @@ from app.providers.mock import MockProvider
 from app.providers.ollama import OllamaProvider
 from app.services.summary import SummaryServices
 
+
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(main, "summary_service", SummaryServices(MockProvider()))
     with TestClient(main.app) as test_client:
         yield test_client
-        
+
+
 def test_health(client: TestClient):
     response = client.get("/health")
-    
+
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
-    
+
+
 @pytest.mark.parametrize(
     ("text", "mode"),
     [
@@ -33,14 +36,15 @@ def test_summary_success(client: TestClient, text: str, mode: str):
         "/api/v1/summaries",
         json={"text": text, "mode": mode},
     )
-    
+
     assert response.status_code == 200
     assert response.json() == {
         "summary": "これはデモ用の応答です。",
         "mode": mode,
         "provider": "mock",
     }
-    
+
+
 @pytest.mark.parametrize(
     ("text", "mode"),
     [
@@ -56,10 +60,11 @@ def test_summary_rejects_invalid_input(client: TestClient, text: str, mode: str)
         "/api/v1/summaries",
         json={"text": text, "mode": mode},
     )
-    
+
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "INVALID_INPUT"
-    
+
+
 @pytest.mark.parametrize(
     ("failure", "status", "code"),
     [
@@ -76,16 +81,16 @@ def test_summary_provider_failure(
     code: str,
 ):
     monkeypatch.setattr(main, "summary_service", SummaryServices(OllamaProvider()))
-    
+
     def fail_post(*_args, **_kwargs):
         raise failure("Simulated Ollama failure")
-    
+
     monkeypatch.setattr("app.providers.ollama.httpx.post", fail_post)
-    
+
     response = client.post(
         "/api/v1/summaries",
         json={"text": "キャッシュはデータを再利用します。", "mode": "short"},
     )
-    
+
     assert response.status_code == status
     assert response.json()["error"]["code"] == code

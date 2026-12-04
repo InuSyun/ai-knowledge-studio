@@ -2,9 +2,10 @@ import httpx
 
 from app.providers.errors import ProviderError, ProviderTimeoutError
 
+
 class OllamaProvider:
     name = "ollama"
-    
+
     def summarize(self, text: str, instruction: str) -> str:
         try:
             response = httpx.post(
@@ -21,16 +22,18 @@ class OllamaProvider:
             )
             response.raise_for_status()
         except httpx.TimeoutException as error:
-            raise ProviderTimeoutError("Ollamaの応答がタイムアウトしました。") from error
+            raise ProviderTimeoutError(
+                "Ollamaの応答がタイムアウトしました。"
+            ) from error
         except httpx.HTTPError as error:
             raise ProviderError("Ollamaとの通信に失敗しました。") from error
-        
+
         try:
             summary = response.json()["message"]["content"]
         except (ValueError, KeyError, TypeError) as error:
             raise ProviderError("Ollamaの応答形式が不正です") from error
-        
+
         if not isinstance(summary, str) or not summary.strip():
             raise ProviderError("Ollamaの要約が空化、文字列ではありません。")
-        
+
         return summary.strip()
