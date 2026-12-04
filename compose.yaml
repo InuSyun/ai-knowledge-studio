@@ -1,0 +1,14 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      SUMMARY_PROVIDER: mock
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: "http://backend:8000"
+    ports:
+      - "127.0.0.1:5174:5173"
+    depends_on:
+      - backend

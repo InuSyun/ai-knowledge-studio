@@ -35,13 +35,26 @@ uv run uvicorn app.main:app --reload
 
 [Week 2の動作確認メモ](docs/week2-verification.md)
 
+### Docker Composeで起動する
+
+Docker Desktopを起動し、プロジェクト直下で実行します。
+
+```powershell
+docker compose up --build
+```
+
+`http://127.0.0.1:5174`を開き、文章を入力して「分析する」を押します
+デモ用の要約と`Provider:mock`が表示されます。
+
+終了するときは`Ctrl+C`を押し、`docker compose down`を実行します。
+
 ## React画面を起動する
 
 APIを起動した状態で、別のPowerShellを開き、’frontend’フォルダを実行します。
 
 ```powershell
 npm.cmd install
-$env:VITE_API_BASE_URL = "
+$env:VITE_API_BASE_URL = ""
 npm.cmd run dev
 ```
 
@@ -50,4 +63,4 @@ npm.cmd run dev
 
 ブラウザからAPIへ直接接続する場合はあ、Viteの起動前に
 `VITE_API_BASE_URL`にAPIのURLを指定し、FastAPIの起動前に
-`CONRS_ALLOWED_ORIGIN`にブラウザで開く画面のオリジンを指定します。
+`CORS_ALLOWED_ORIGIN`にブラウザで開く画面のオリジンを指定します。
