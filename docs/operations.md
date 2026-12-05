@@ -28,3 +28,4 @@ Azure Portalの「コスト管理」で、Azure for Studentsの利用状況と�
 ## Bicepの再適用で確認したこと
 
 既存のContainer Apps環境にログ保存先 `none` を再適用したところ、Azureの検証で拒否された。公開デモのCORS設定は `az containerapp update --set-env-vars` を使ってFastAPIのコンテナアプリに反映し、公開ページからMock応答が返ることを確認した。
+既存環境でFastAPIだけを更新する場合は、実行環境のIDを `infra/container-app.bicep` に渡す。`az deployment group what-if` で、アプリは `Nochange`、実行環境は `Ignore` と表示されることを確認した。
