@@ -1,0 +1,30 @@
+# AI Knowledge Studio 運用メモ
+
+## 公開デモの動作確認
+
+1. [公開ページ](https://inusyun.github.io/ai-knowledge-studio/)を開く。
+2. 「キャッシュはデータを再利用する仕組みです。」と入力し、「短い要約」を選んで「分析する」を押す。
+3. 「これはデモ用の応答です。」「Provider: mock」と、AIが生成した要約ではない旨の案内が表示されることを確認する。
+
+## 費用の確認
+
+Azure Portalの「コスト管理」で、Azure for Studentsの利用状況と月次予算を確認する。予算は通知用で、予算額に達してもリソースは稼働し続ける。
+
+## デモの公開を終了する
+
+1. GitHubの **Settings → Pages** で、公開URLの横にあるメニューから **Unpublish site** を選ぶ。[GitHub公式の公開停止手順](https://docs.github.com/ja/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site)
+2. Azureのデモ用リソースグループに含まれるリソースを確認する。
+
+   ```powershell
+   az resource list --resource-group rg-ai-knowledge-studio-demo --output table
+   ```
+
+3. 一覧に削除してよいデモ用リソースだけがあることを確認したら、リソースグループを削除する。グループ内のリソースも一緒に削除される。[Microsoft Learnのリソースグループ削除手順](https://learn.microsoft.com/ja-jp/azure/azure-resource-manager/management/delete-resource-group)
+
+   ```powershell
+   az group delete --name rg-ai-knowledge-studio-demo
+   ```
+
+## Bicepの再適用で確認したこと
+
+既存のContainer Apps環境にログ保存先 `none` を再適用したところ、Azureの検証で拒否された。公開デモのCORS設定は `az containerapp update --set-env-vars` を使ってFastAPIのコンテナアプリに反映し、公開ページからMock応答が返ることを確認した。
