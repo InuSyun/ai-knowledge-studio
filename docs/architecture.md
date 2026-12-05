@@ -9,3 +9,16 @@
 3. 要約Serviceは、モードに合わせて「短く要約してください」という指示を作り、Providerに渡す。
 4. 公開デモでは Mock Provider がデモ用の結果を返す。ローカルで実LLMを使うときは Ollama Provider がOllamaに要約を依頼する。
 5. 結果は Provider → 要約Service → API（FastAPI） → 画面（React） の順に戻り、画面に要約とProviderの種類が表示される。
+
+## Azure上の公開デモ構成
+
+```text
+ブラウザ ── Reactの画面を取得 ──▶ Azure Static Web Apps（Free）
+ブラウザ ── 要約リクエスト ────▶ Azure Container Apps（Consumption）
+                └─ FastAPI → Mock Provider
+```
+
+- FastAPIの配置先はJapan Eastを候補とする
+- ブラウザは、Reactの画面を取得した後、別URLのFastAPIに直接リクエストを送る。
+- FastAPIのCORSでは、公開するReact画面のオリジンを許可する。
+- FastAPIのコンテナイメージはGitHub Container Registry（GHCR）に置く。
