@@ -13,12 +13,14 @@
 ## Azure上の公開デモ構成
 
 ```text
-ブラウザ ── Reactの画面を取得 ──▶ Azure Static Web Apps（Free）
+ブラウザ ── Reactの画面を取得 ──▶ GitHub Pages
 ブラウザ ── 要約リクエスト ────▶ Azure Container Apps（Consumption）
                 └─ FastAPI → Mock Provider
 ```
 
-- FastAPIの配置先はJapan Eastを候補とする
+- FastAPIの配置先はJapan Eastとした。
 - ブラウザは、Reactの画面を取得した後、別URLのFastAPIに直接リクエストを送る。
 - FastAPIのCORSでは、公開するReact画面のオリジンを許可する。
 - FastAPIのコンテナイメージはGitHub Container Registry（GHCR）に置く。
+- Azure for Studentsで許可されたリージョンとStatic Web Appsの対応リージョンが重ならなかったため、Reactの公開先にGitHub Pagesを採用した。
+- FastAPIでは、GitHub Pagesのオリジン `https://inusyun.github.io` をCORSで許可する。
