@@ -13,12 +13,13 @@ from app.services.summary import SummaryServices
 
 app = FastAPI()
 
-allowed_origin = os.getenv("CORS_ALLOWED_ORIGIN", "").strip()
+raw_origins = os.getenv("CORS_ALLOWED_ORIGIN", "")
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
-if allowed_origin:
+if allowed_origins:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[allowed_origin],
+        allow_origins=allowed_origins,
         allow_methods=["POST"],
         allow_headers=["Content-Type"],
     )

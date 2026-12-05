@@ -28,7 +28,7 @@ resource backend 'Microsoft.App/containerApps@2025-01-01' = {
             }
             {
                 name: 'CORS_ALLOWED_ORIGIN'
-                value: 'https://inusyun.github.io'
+                value: 'https://inusyun.github.io,https://ai-knowledge-studio-frontend-f0d0fufyfjcnb0ag.japaneast-01.azurewebsites.net'
             }
           ]
           resources: {
