@@ -6,6 +6,17 @@
 2. 「キャッシュはデータを再利用する仕組みです。」と入力し、「短い要約」を選んで「分析する」を押す。
 3. 「これはデモ用の応答です。」「Provider: mock」と、AIが生成した要約ではない旨の案内が表示されることを確認する。
 
+## バックエンドを前の版に戻す
+
+1. GithubのActionsで、以前に公開画面からの動作確認に成功したデプロイを開く。
+2. `Update the backend image`のログで、`Image`ランの末尾にある`sha-...`を控える。
+3. `Deploy backend to Azure Container Apps`の`Run workflow`を開く。
+4. ブランチに`main`を選び、控えたイメージタグを入力して実行する。
+5. 実行が完了したら、`Update the backend image`の`Image`ランが指定したタグになっていることを確認する。
+6. Azureの公開画面で「分析する」を押し、`Provider: mock`とデモの案内が表示されることを確認する。
+
+Week 6の練習では`sha-efdba6f`から`sha-1f47f97`に切り替え、確認後に`sha-efdba6f`に戻した。
+
 ## 費用の確認
 
 Azure Portalの「コスト管理」で、Azure for Studentsの利用状況と月次予算を確認する。予算は通知用で、予算額に達してもリソースは稼働し続ける。
