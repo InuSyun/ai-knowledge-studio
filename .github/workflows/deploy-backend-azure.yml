@@ -7,6 +7,18 @@ on:
         description: 'GHCR image tag, for example sha-ca55fbb'
         required: true
         type: string
+  workflow_call:
+    inputs:
+      image_tag:
+        required: true
+        type: string
+    secrets:
+      AZURE_BACKEND_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_SUBSCRIPTION_ID:
+        required: true
 
 jobs:
   deploy:
