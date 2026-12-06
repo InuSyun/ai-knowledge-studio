@@ -1,10 +1,15 @@
-name: Verify Azure backend access
+name: Deploy backend to Azure Container Apps
 
 on:
   workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'GHCR image tag, for example sha-ca55fbb'
+        required: true
+        type: string
 
 jobs:
-  verify:
+  deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -18,10 +23,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Read backend container app
+      - name: Update the backend image
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
-          az containerapp show \
+          if [[ ! "$IMAGE_TAG" =~ ^sha-[0-9a-f]{7,40}$ ]]; then
+            echo "Enter a GHCR image tag in the form sha-<commit>."
+            exit 1
+          fi
+
+          az containerapp update \
             --resource-group rg-ai-knowledge-studio-demo \
             --name ai-knowledge-studio-api \
-            --query '{Name:name,Image:properties.template.containers[0].image}' \
+            --container-name backend \
+            --image "ghcr.io/inusyun/ai-knowledge-studio-backend:$IMAGE_TAG" \
+            --query '{Revision:properties.latestRevisionName,Image:properties.template.containers[0].image}' \
             --output table
