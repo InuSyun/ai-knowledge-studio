@@ -1,16 +1,44 @@
-name: Verify Azure frontend access
+name: Deploy frontend to Azure App Service
 
 on:
   workflow_dispatch:
 
 jobs:
-  verify:
+  deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       id-token: write
 
     steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          if [[ "$VITE_API_BASE_URL" != https://* ]]; then
+            echo "Set VITE_API_BASE_URL to the HTTPS URL of the Azure API."
+            exit 1
+          fi
+          npm run build
+
+      - name: Create deployment ZIP
+        working-directory: frontend/dist
+        run: zip -r "$RUNNER_TEMP/frontend.zip" .
+
       - name: Sign in to Azure
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
@@ -18,10 +46,10 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Read frontend web app
+      - name: Deploy ZIP to App Service
         run: |
-          az webapp show \
+          az webapp deploy \
             --resource-group rg-ai-knowledge-studio-demo \
             --name ai-knowledge-studio-frontend \
-            --query '{Name:name,State:state}' \
-            --output table
+            --src-path "$RUNNER_TEMP/frontend.zip" \
+            --type zip
