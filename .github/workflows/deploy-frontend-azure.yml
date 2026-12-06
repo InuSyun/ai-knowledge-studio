@@ -1,6 +1,12 @@
 name: Deploy frontend to Azure App Service
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-frontend-azure.yml'
   workflow_dispatch:
 
 jobs:
