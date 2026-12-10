@@ -3,13 +3,13 @@
 技術書・論文・学習メモから抜き出した文章を要約し、内容の理解を助けるWebアプリです。
 利用者は「短い要約」と「詳しい要約」を選べます。
 
-## 公開デモ
+## 公開デモの動作記録
 
-[AI Knowledge Studio を開く](https://ai-knowledge-studio-frontend-f0d0fufyfjcnb0ag.japaneast-01.azurewebsites.net/)
+Azure に公開したデモで、文章を送信すると `Provider: mock` とデモの案内が表示されることを確認しました。学習での動作確認を終え、公開を停止しています。
 
-サンプル文章を貼り、「短い要約」か「詳しい要約」を選んで「分析する」を押します。
-公開デモは Mock Provider を使い、固定のデモ応答を表示します。
-入力内容に沿った要約を試すには、ローカルで Ollama を使います。
+![Azure の公開デモで、要約結果と Provider: mock が表示された画面](docs/week8-public-demo.png)
+
+手元で試す場合は、[ローカルでの起動](#ローカルでの起動)を参照してください。
 
 ## 構成
 
