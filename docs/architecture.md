@@ -10,17 +10,15 @@
 4. 公開デモでは Mock Provider がデモ用の結果を返す。ローカルで実LLMを使うときは Ollama Provider がOllamaに要約を依頼する。
 5. 結果は Provider → 要約Service → API（FastAPI） → 画面（React） の順に戻り、画面に要約とProviderの種類が表示される。
 
-## Azure上の公開デモ構成
+## 公開デモの構成
 
 ```text
-ブラウザ ── Reactの画面を取得 ──▶ GitHub Pages
-ブラウザ ── 要約リクエスト ────▶ Azure Container Apps（Consumption）
-                └─ FastAPI → Mock Provider
+ブラウザ ── React の画面を取得 ──▶ Azure App Service または GitHub Pages
+ブラウザ ── 要約リクエスト ──────▶ Azure Container Apps
+                                  FastAPI → Mock Provider
 ```
 
-- FastAPIの配置先はJapan Eastとした。
-- ブラウザは、Reactの画面を取得した後、別URLのFastAPIに直接リクエストを送る。
-- FastAPIのCORSでは、公開するReact画面のオリジンを許可する。
-- FastAPIのコンテナイメージはGitHub Container Registry（GHCR）に置く。
-- Azure for Studentsで許可されたリージョンとStatic Web Appsの対応リージョンが重ならなかったため、Reactの公開先にGitHub Pagesを採用した。
-- FastAPIでは、GitHub Pagesのオリジン `https://inusyun.github.io` をCORSで許可する。
+- README から案内する公開画面は Azure App Service に置く。GitHub Pages にも同じ React 画面を公開できる。
+- どちらの画面でも、「分析する」を押すとブラウザから同じ FastAPI にリクエストを送る。FastAPI の CORS は、両方の画面のオリジンを許可する。
+- FastAPI は Japan East の Azure Container Apps（Consumption）で動く。コンテナイメージは GitHub Container Registry（GHCR）から取得する。
+- 当初は、Azure for Students のリージョン制限により Static Web Apps の作成が拒否されたため、GitHub Pages で公開した。その後、Japan East の Azure App Service の Free プランでも公開できることを確認した。
