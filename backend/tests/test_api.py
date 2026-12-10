@@ -79,6 +79,7 @@ def test_summary_provider_failure(
     failure: type[httpx.HTTPError],
     status: int,
     code: str,
+    caplog: pytest.LogCaptureFixture,
 ):
     monkeypatch.setattr(main, "summary_service", SummaryServices(OllamaProvider()))
 
@@ -87,10 +88,16 @@ def test_summary_provider_failure(
 
     monkeypatch.setattr("app.providers.ollama.httpx.post", fail_post)
 
-    response = client.post(
-        "/api/v1/summaries",
-        json={"text": "キャッシュはデータを再利用します。", "mode": "short"},
-    )
+    text = "キャッシュはデータを再利用します。"
+
+    with caplog.at_level("INFO", logger="uvicorn.error"):
+        response = client.post(
+            "/api/v1/summaries",
+            json={"text": text, "mode": "short"},
+        )
 
     assert response.status_code == status
     assert response.json()["error"]["code"] == code
+    assert f"status={status}" in caplog.text
+    assert f"error_code={code}" in caplog.text
+    assert text not in caplog.text

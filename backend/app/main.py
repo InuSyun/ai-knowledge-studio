@@ -1,4 +1,6 @@
+import logging
 import os
+import time
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +14,30 @@ from app.schemas.summary import SummaryRequest, SummaryResponse
 from app.services.summary import SummaryServices
 
 app = FastAPI()
+
+logger = logging.getLogger("uvicorn.error")
+
+
+@app.middleware("http")
+async def log_request(request: Request, call_next):
+    started_at = time.perf_counter()
+
+    response = await call_next(request)
+
+    duration_ms = (time.perf_counter() - started_at) * 1000
+    route = request.scope.get("route")
+    route_path = getattr(route, "path", "unmatched")
+
+    logger.info(
+        "method=%s route=%s status=%s duration_ms=%.2f error_code=%s",
+        request.method,
+        route_path,
+        response.status_code,
+        duration_ms,
+        getattr(request.state, "error_code", "none"),
+    )
+    return response
+
 
 raw_origins = os.getenv("CORS_ALLOWED_ORIGIN", "")
 allowed_origins = [
@@ -51,9 +77,7 @@ def create_summary(body: SummaryRequest) -> SummaryResponse:
 
 
 @app.exception_handler(ProviderError)
-async def handle_provider_error(
-    _request: Request, error: ProviderError
-) -> JSONResponse:
+async def handle_provider_error(request: Request, error: ProviderError) -> JSONResponse:
     if isinstance(error, ProviderTimeoutError):
         status_code = 504
         code = "PROVIDER_TIMEOUT"
@@ -63,6 +87,8 @@ async def handle_provider_error(
         code = "PROVIDER_ERROR"
         message = "要約処理に失敗しました。"
 
+    request.state.error_code = code
+
     return JSONResponse(
         status_code=status_code,
         content={"error": {"code": code, "message": message}},
@@ -71,13 +97,16 @@ async def handle_provider_error(
 
 @app.exception_handler(RequestValidationError)
 async def handle_invalid_input(
-    _request: Request, _error: RequestValidationError
+    request: Request, _error: RequestValidationError
 ) -> JSONResponse:
+    code = "INVALID_INPUT"
+    request.state.error_code = code
+
     return JSONResponse(
         status_code=422,
         content={
             "error": {
-                "code": "INVALID_INPUT",
+                "code": code,
                 "message": "入力文章を確認してください。",
             }
         },
